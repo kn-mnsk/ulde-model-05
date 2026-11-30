@@ -58,7 +58,7 @@ export class UldeViewer implements
 
 
   // Full renderer state comes in as a signal input
-  $inputRendererState = input.required<ULDERendererState | null>();
+  $inputRendererState = input<ULDERendererState | null>(null);
 
   $currentRendererState = computed(() =>
     this.$inputRendererState()
@@ -116,6 +116,9 @@ export class UldeViewer implements
     // 🔥1 React to change of $rendererState()
     effect(() => {
 
+      const currentRendererState = this.$currentRendererState();
+      if (currentRendererState === null) return;
+
       /** debug */
       this.debugCounter++;
 
@@ -133,8 +136,15 @@ export class UldeViewer implements
 
       if (!isBrowser()) return;
 
-      const currentRendererState =
-        this.$currentRendererState();
+
+
+      console.log(
+        `Log: [UldeViewer] effect()`,
+        `\n\t🔥1 Begin`
+      );
+
+
+
       const executionContext
         = currentRendererState?.executionContext;
 
@@ -177,6 +187,8 @@ export class UldeViewer implements
         },
       );
 
+      this.rendererService.setState(currentRendererState);
+
       // // 4. recover previous pageId
       // this.$prevPageId.set(
       //   this.pageRestore.getPrevPageId()
@@ -190,10 +202,10 @@ export class UldeViewer implements
       // 6. Toc layout rezizer setting
       this.$tocResizeRef.set(this.viewerTocRef);
 
-      // 7. set rendererStae
-      currentRendererState.executionContext = executionContext;
+      // // 7. set rendererStae
+      // currentRendererState.executionContext = executionContext;
 
-      this.rendererService.setState(currentRendererState);
+      // this.rendererService.setState(currentRendererState);
 
       // 4. recover previous pageId
       this.$prevPageId.set(
@@ -275,8 +287,8 @@ export class UldeViewer implements
 
 
 
-//test
-    const container: HTMLElement| null = document.querySelector('div.markdown-host');
+    //test
+    const container: HTMLElement | null = document.querySelector('div.markdown-host');
     const nodes = container?.querySelectorAll('a[href^="#pageId:"]');
 
     // container?.childNodes.forEach(child => {
@@ -290,7 +302,7 @@ export class UldeViewer implements
 
     );
 
-//test
+    //test
 
   }
 
